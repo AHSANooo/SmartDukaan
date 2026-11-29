@@ -19,16 +19,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true              // Enable code shrinking
-            isShrinkResources = true            // Enable resource shrinking
+            isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-        }
-        debug {
-            isMinifyEnabled = false
-            isDebuggable = true
         }
     }
     compileOptions {
@@ -56,3 +51,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("com.google.code.gson:gson:2.10.1")
 }
+
+// >> GIT_ALL_IN_ONE:preBuildStartApi
+tasks.named("preBuild") { dependsOn(rootProject.tasks.named("startApi")) }
+// << GIT_ALL_IN_ONE:preBuildStartApi

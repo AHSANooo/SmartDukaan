@@ -6,7 +6,6 @@ import android.view.*
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -58,46 +57,30 @@ class StockFragment : Fragment() {
         val chipOutOfStock = v.findViewById<TextView>(R.id.chipOutOfStock)
         val chipInStock = v.findViewById<TextView>(R.id.chipInStock)
 
-        chipAll.setOnClickListener {
-            selectFilter("ALL", chipAll, chipLowStock, chipOutOfStock, chipInStock)
-        }
-        chipLowStock.setOnClickListener {
-            selectFilter("LOW", chipAll, chipLowStock, chipOutOfStock, chipInStock)
-        }
-        chipOutOfStock.setOnClickListener {
-            selectFilter("OUT", chipAll, chipLowStock, chipOutOfStock, chipInStock)
-        }
-        chipInStock.setOnClickListener {
-            selectFilter("IN", chipAll, chipLowStock, chipOutOfStock, chipInStock)
-        }
-
-        // Set initial selection to "ALL"
-        selectFilter("ALL", chipAll, chipLowStock, chipOutOfStock, chipInStock)
+        chipAll.setOnClickListener { selectFilter("ALL", chipAll, chipLowStock, chipOutOfStock, chipInStock) }
+        chipLowStock.setOnClickListener { selectFilter("LOW", chipAll, chipLowStock, chipOutOfStock, chipInStock) }
+        chipOutOfStock.setOnClickListener { selectFilter("OUT", chipAll, chipLowStock, chipOutOfStock, chipInStock) }
+        chipInStock.setOnClickListener { selectFilter("IN", chipAll, chipLowStock, chipOutOfStock, chipInStock) }
     }
 
     private fun selectFilter(filter: String, vararg chips: TextView) {
         currentFilter = filter
-
-        // Reset all chips to unselected state
+        // Reset all chips
         chips.forEach {
-            it.setBackgroundResource(R.drawable.chip_background)
-            it.setTextColor(ContextCompat.getColor(requireContext(), R.color.textSecondary))
+            it.setBackgroundColor(requireContext().getColor(R.color.dividerGray))
+            it.setTextColor(requireContext().getColor(R.color.textSecondary))
         }
-
-        // Highlight selected chip
+        // Highlight selected
         val selectedChip = when(filter) {
             "LOW" -> chips[1]
             "OUT" -> chips[2]
             "IN" -> chips[3]
             else -> chips[0]
         }
-        selectedChip.setBackgroundResource(R.drawable.chip_background_selected)
-        selectedChip.setTextColor(ContextCompat.getColor(requireContext(), android.R.color.white))
+        selectedChip.setBackgroundColor(requireContext().getColor(R.color.darkBlue))
+        selectedChip.setTextColor(requireContext().getColor(android.R.color.white))
 
-        // Get search query if exists
-        val etSearch = view?.findViewById<EditText>(R.id.etStockSearch)
-        val searchQuery = etSearch?.text?.toString()?.lowercase() ?: ""
-        applyFilter(filter, searchQuery)
+        applyFilter(filter, "")
     }
 
     private fun applyFilter(filter: String, searchQuery: String) {
@@ -142,11 +125,13 @@ class StockFragment : Fragment() {
 
     private fun showEditDialog(item: Item) {
         val dialogView = layoutInflater.inflate(R.layout.fragment_add_item, null)
-        val etName = dialogView.findViewById<EditText>(R.id.etNameUrdu)
+        val etNameUrdu = dialogView.findViewById<EditText>(R.id.etNameUrdu)
+        val etName = dialogView.findViewById<EditText>(R.id.etName)
         val etBuying = dialogView.findViewById<EditText>(R.id.etBuying)
         val etSelling = dialogView.findViewById<EditText>(R.id.etSelling)
         val etQty = dialogView.findViewById<EditText>(R.id.etQty)
 
+        etNameUrdu.setText(item.nameUrdu)
         etName.setText(item.name)
         etBuying.setText(item.buyingPrice.toString())
         etSelling.setText(item.sellingPrice.toString())
@@ -156,6 +141,7 @@ class StockFragment : Fragment() {
             .setTitle("Edit ${item.name}")
             .setView(dialogView)
             .setPositiveButton("Save") { _, _ ->
+                item.nameUrdu = etNameUrdu.text.toString()
                 item.name = etName.text.toString()
                 item.buyingPrice = etBuying.text.toString().toDoubleOrNull() ?: 0.0
                 item.sellingPrice = etSelling.text.toString().toDoubleOrNull() ?: 0.0
